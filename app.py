@@ -86,6 +86,29 @@ TISSUE_DATA = {
 # --- App Logic ---
 categories = list(TISSUE_DATA.keys())
 
+
+def get_interference_message(primary_focus, tissue):
+    """Return the interference message for a given primary focus and tissue.
+
+    This handles the MTJ naming mismatch between the full category label and the
+    abbreviated key used in the underlying data.
+    """
+    interference = TISSUE_DATA[primary_focus]["interference"]
+
+    if tissue in interference:
+        return interference[tissue]
+
+    aliases = {
+        "MTJ (Muscle-Tendon Junction)": "MTJ",
+        "MTJ": "MTJ (Muscle-Tendon Junction)",
+    }
+    alias = aliases.get(tissue)
+    if alias and alias in interference:
+        return interference[alias]
+
+    return "No interference information available for this tissue."
+
+
 def initialize_state():
     """Initializes session state if it doesn't exist."""
     if 'initialized' not in st.session_state:
@@ -210,7 +233,7 @@ interference_cols = st.columns(len(other_tissues))
 for i, tissue in enumerate(other_tissues):
     with interference_cols[i]:
         st.markdown(f"<h5>On: {tissue}</h5>", unsafe_allow_html=True)
-        st.info(TISSUE_DATA[primary_focus]["interference"][tissue])
+        st.info(get_interference_message(primary_focus, tissue))
 
 st.divider()
 st.caption("Disclaimer: This tool is for educational purposes only and is based on a synthesis of the provided source materials. It is not a substitute for professional medical or coaching advice. Always consult with a qualified professional before beginning any new exercise programme.")
